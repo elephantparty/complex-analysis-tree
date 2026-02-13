@@ -1,0 +1,27 @@
+{
+  // Use our LSP proxy instead of the default Lean server.
+  // The proxy filters autocomplete to the student's known library.
+  "lean4.lakeEnabled": true,
+  "lean4.envPaths": [],
+
+  // Editor settings for a good proof-writing experience
+  "editor.fontSize": 14,
+  "editor.fontFamily": "'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace",
+  "editor.fontLigatures": true,
+  "editor.wordWrap": "on",
+  "editor.minimap.enabled": false,
+  "editor.suggestSelection": "first",
+  "editor.suggest.preview": true,
+
+  // Show the Lean infoview (goal state) automatically
+  "lean4.infoview.autoOpen": true,
+  "lean4.infoview.autoOpenShowsGoal": true,
+
+  // Recommended: show completion details inline
+  "editor.suggest.showStatusBar": true,
+  "editor.quickSuggestions": {
+    "other": true,
+    "comments": false,
+    "strings": false
+  }
+}
