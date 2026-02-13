@@ -1,0 +1,7 @@
+{"plugins": [],
+ "package": "complexAnalysis",
+ "options": {"autoImplicit": false},
+ "name": "ComplexLib.Basic",
+ "isModule": false,
+ "importArts": {},
+ "dynlibs": []}

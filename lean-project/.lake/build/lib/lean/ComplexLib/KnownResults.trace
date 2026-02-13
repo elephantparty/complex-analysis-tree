@@ -1,0 +1,54 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["db42f61cc76ae858.olean"],
+  "i": "000649f82bfdfb5d.ilean",
+  "c": "6bf6f100dd5ffda5.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/lwj/complex-analysis-tree/lean-project/.lake/build/lib/lean /Users/lwj/.elan/toolchains/leanprover--lean4---v4.27.0/bin/lean /Users/lwj/complex-analysis-tree/lean-project/ComplexLib/KnownResults.lean -o /Users/lwj/complex-analysis-tree/lean-project/.lake/build/lib/lean/ComplexLib/KnownResults.olean -i /Users/lwj/complex-analysis-tree/lean-project/.lake/build/lib/lean/ComplexLib/KnownResults.ilean -c /Users/lwj/complex-analysis-tree/lean-project/.lake/build/ir/ComplexLib/KnownResults.c --setup /Users/lwj/complex-analysis-tree/lean-project/.lake/build/ir/ComplexLib/KnownResults.setup.json --json",
+   "level": "trace"},
+  {"message":
+   "ComplexLib/KnownResults.lean:19:0: ComplexLib.C.add_comm (z w : C) : z.add w = w.add z",
+   "level": "info"},
+  {"message":
+   "ComplexLib/KnownResults.lean:20:0: ComplexLib.C.add_zero (z : C) : z.add zero = z",
+   "level": "info"},
+  {"message":
+   "ComplexLib/KnownResults.lean:23:0: ComplexLib.C.abs_nonneg (z : C) : R.zero.le z.abs",
+   "level": "info"},
+  {"message":
+   "ComplexLib/KnownResults.lean:24:0: ComplexLib.C.abs_zero_iff (z : C) : z.abs = R.zero ↔ z = zero",
+   "level": "info"},
+  {"message":
+   "ComplexLib/KnownResults.lean:25:0: ComplexLib.C.abs_mul (z w : C) : (z.mul w).abs = z.abs.mul w.abs",
+   "level": "info"},
+  {"message":
+   "ComplexLib/KnownResults.lean:26:0: ComplexLib.C.abs_add (z w : C) : (z.add w).abs.le (z.abs.add w.abs)",
+   "level": "info"},
+  {"message":
+   "ComplexLib/KnownResults.lean:29:0: ComplexLib.C.conj_add (z w : C) : (z.add w).conj = z.conj.add w.conj",
+   "level": "info"},
+  {"message":
+   "ComplexLib/KnownResults.lean:30:0: ComplexLib.C.mul_conj (z : C) : (z.mul z.conj).normSq = z.normSq",
+   "level": "info"}],
+ "inputs":
+ [["ComplexLib.KnownResults:deps",
+   [["deps",
+     [["complexAnalysis/ComplexLib:extraDep",
+       [["@complexAnalysis:extraDep", "00000000000006bb"]]],
+      ["imports",
+       [["ComplexLib.Basic transitive imports (legacy)", "00000000000006bb"],
+        ["ComplexLib.Basic:importAllArts", "a35d1c3cd00d208f"]]]]],
+    ["libs",
+     [["import dynlibs", "00000000000006bb"],
+      ["package external libraries", "00000000000006bb"],
+      ["module dynlibs", "00000000000006bb"],
+      ["module plugins", "00000000000006bb"]]]]],
+  ["Lean 4.27.0, commit db93fe1608548721853390a10cd40580fe7d22ae",
+   "9a2be90fd35343e5"],
+  ["/Users/lwj/complex-analysis-tree/lean-project/ComplexLib/KnownResults.lean",
+   "0ae3691f1af581ef"],
+  ["options", [["-DautoImplicit=false", "4a85acb881fd49d0"]]],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "0c63068fef2860f6"}

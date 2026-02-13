@@ -1,0 +1,28 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["e8c5db6e39971dd7.olean"],
+  "i": "569f5e84c186f304.ilean",
+  "c": "bc438d237e534a8d.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/lwj/complex-analysis-tree/lean-project/.lake/build/lib/lean /Users/lwj/.elan/toolchains/leanprover--lean4---v4.27.0/bin/lean /Users/lwj/complex-analysis-tree/lean-project/ComplexLib/Basic.lean -o /Users/lwj/complex-analysis-tree/lean-project/.lake/build/lib/lean/ComplexLib/Basic.olean -i /Users/lwj/complex-analysis-tree/lean-project/.lake/build/lib/lean/ComplexLib/Basic.ilean -c /Users/lwj/complex-analysis-tree/lean-project/.lake/build/ir/ComplexLib/Basic.c --setup /Users/lwj/complex-analysis-tree/lean-project/.lake/build/ir/ComplexLib/Basic.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["ComplexLib.Basic:deps",
+   [["deps",
+     [["complexAnalysis/ComplexLib:extraDep",
+       [["@complexAnalysis:extraDep", "00000000000006bb"]]],
+      ["imports", "00000000000006bb"]]],
+    ["libs",
+     [["import dynlibs", "00000000000006bb"],
+      ["package external libraries", "00000000000006bb"],
+      ["module dynlibs", "00000000000006bb"],
+      ["module plugins", "00000000000006bb"]]]]],
+  ["Lean 4.27.0, commit db93fe1608548721853390a10cd40580fe7d22ae",
+   "9a2be90fd35343e5"],
+  ["/Users/lwj/complex-analysis-tree/lean-project/ComplexLib/Basic.lean",
+   "72ecb5274c0383f7"],
+  ["options", [["-DautoImplicit=false", "4a85acb881fd49d0"]]],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "69ffbb3f2b2a19f8"}

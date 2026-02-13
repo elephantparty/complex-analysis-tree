@@ -1,0 +1,38 @@
+{
+  "name": "Complex Analysis Proof Assistant",
+  "image": "ubuntu:22.04",
+
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {},
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "20"
+    }
+  },
+
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "leanprover.lean4"
+      ],
+      "settings": {
+        "editor.fontSize": 14,
+        "editor.fontLigatures": true,
+        "editor.wordWrap": "on",
+        "editor.minimap.enabled": false,
+        "lean4.lakeEnabled": true,
+        "lean4.infoview.autoOpen": true,
+        "lean4.infoview.autoOpenShowsGoal": true
+      }
+    }
+  },
+
+  "forwardPorts": [3001, 3002],
+  "portsAttributes": {
+    "3001": { "label": "Library API" },
+    "3002": { "label": "Knowledge Graph" }
+  },
+
+  "postStartCommand": "cd lean-project && lake build &"
+}

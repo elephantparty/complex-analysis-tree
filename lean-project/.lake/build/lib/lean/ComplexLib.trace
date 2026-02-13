@@ -1,0 +1,33 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["353a0c763a53c016.olean"],
+  "i": "882fafc02f70578f.ilean",
+  "c": "5bcc5e852f31439a.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/Users/lwj/complex-analysis-tree/lean-project/.lake/build/lib/lean /Users/lwj/.elan/toolchains/leanprover--lean4---v4.27.0/bin/lean /Users/lwj/complex-analysis-tree/lean-project/ComplexLib.lean -o /Users/lwj/complex-analysis-tree/lean-project/.lake/build/lib/lean/ComplexLib.olean -i /Users/lwj/complex-analysis-tree/lean-project/.lake/build/lib/lean/ComplexLib.ilean -c /Users/lwj/complex-analysis-tree/lean-project/.lake/build/ir/ComplexLib.c --setup /Users/lwj/complex-analysis-tree/lean-project/.lake/build/ir/ComplexLib.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["ComplexLib:deps",
+   [["deps",
+     [["complexAnalysis/ComplexLib:extraDep",
+       [["@complexAnalysis:extraDep", "00000000000006bb"]]],
+      ["imports",
+       [["ComplexLib.Basic transitive imports (legacy)", "00000000000006bb"],
+        ["ComplexLib.Basic:importAllArts", "a35d1c3cd00d208f"],
+        ["ComplexLib.KnownResults transitive imports (legacy)",
+         "a6f36994840f0fcc"],
+        ["ComplexLib.KnownResults:importAllArts", "f3f426dc979c6bae"]]]]],
+    ["libs",
+     [["import dynlibs", "00000000000006bb"],
+      ["package external libraries", "00000000000006bb"],
+      ["module dynlibs", "00000000000006bb"],
+      ["module plugins", "00000000000006bb"]]]]],
+  ["Lean 4.27.0, commit db93fe1608548721853390a10cd40580fe7d22ae",
+   "9a2be90fd35343e5"],
+  ["/Users/lwj/complex-analysis-tree/lean-project/ComplexLib.lean",
+   "194e06e74f76d7d6"],
+  ["options", [["-DautoImplicit=false", "4a85acb881fd49d0"]]],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "7339dd4239b4705f"}

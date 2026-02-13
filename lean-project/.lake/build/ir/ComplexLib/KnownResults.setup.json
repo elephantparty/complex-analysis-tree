@@ -1,0 +1,9 @@
+{"plugins": [],
+ "package": "complexAnalysis",
+ "options": {"autoImplicit": false},
+ "name": "ComplexLib.KnownResults",
+ "isModule": false,
+ "importArts":
+ {"ComplexLib.Basic":
+  ["/Users/lwj/complex-analysis-tree/lean-project/.lake/build/lib/lean/ComplexLib/Basic.olean"]},
+ "dynlibs": []}
