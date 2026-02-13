@@ -2,6 +2,8 @@
   "name": "Complex Analysis Proof Assistant",
   "image": "ubuntu:22.04",
 
+  "workspaceFolder": "/workspaces/complex-analysis-tree/lean-project",
+
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {},
     "ghcr.io/devcontainers/features/node:1": {
@@ -9,7 +11,7 @@
     }
   },
 
-  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postCreateCommand": "bash /workspaces/complex-analysis-tree/.devcontainer/setup.sh",
 
   "customizations": {
     "vscode": {
@@ -22,6 +24,7 @@
         "editor.wordWrap": "on",
         "editor.minimap.enabled": false,
         "lean4.lakeEnabled": true,
+        "lean4.lake.envPaths": ["/workspaces/complex-analysis-tree/lean-project"],
         "lean4.infoview.autoOpen": true,
         "lean4.infoview.autoOpenShowsGoal": true
       }
@@ -34,5 +37,5 @@
     "3002": { "label": "Knowledge Graph" }
   },
 
-  "postStartCommand": "cd lean-project && lake build &"
+  "postStartCommand": "lake build &"
 }
