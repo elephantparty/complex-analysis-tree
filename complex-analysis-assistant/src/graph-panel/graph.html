@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knowledge Graph — Complex Analysis</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+    }
+
+    /* ─── Graph Container ─────────────────────── */
+
+    #graph-container {
+      flex: 1;
+      position: relative;
+    }
+
+    #cy {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ─── Toolbar ─────────────────────────────── */
+
+    #toolbar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .toolbar-btn {
+      background: #313244;
+      border: 1px solid #45475a;
+      color: #cdd6f4;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+
+    .toolbar-btn:hover {
+      background: #45475a;
+      border-color: #585b70;
+    }
+
+    .toolbar-btn.active {
+      background: #89b4fa;
+      color: #1e1e2e;
+      border-color: #89b4fa;
+    }
+
+    #search-input {
+      background: #313244;
+      border: 1px solid #45475a;
+      color: #cdd6f4;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      width: 200px;
+      outline: none;
+    }
+
+    #search-input::placeholder {
+      color: #6c7086;
+    }
+
+    #search-input:focus {
+      border-color: #89b4fa;
+    }
+
+    /* ─── Stats Bar ───────────────────────────── */
+
+    #stats-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: #6c7086;
+      z-index: 10;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* ─── Side Panel ──────────────────────────── */
+
+    #side-panel {
+      width: 0;
+      background: #181825;
+      border-left: 1px solid #313244;
+      overflow-y: auto;
+      transition: width 0.2s ease;
+    }
+
+    #side-panel.open {
+      width: 360px;
+    }
+
+    #panel-content {
+      padding: 20px;
+      display: none;
+    }
+
+    #side-panel.open #panel-content {
+      display: block;
+    }
+
+    .panel-close {
+      float: right;
+      background: none;
+      border: none;
+      color: #6c7086;
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px;
+    }
+
+    .panel-close:hover {
+      color: #cdd6f4;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #cdd6f4;
+    }
+
+    .panel-source {
+      font-size: 12px;
+      color: #6c7086;
+      margin-bottom: 16px;
+    }
+
+    .panel-section {
+      margin-bottom: 16px;
+    }
+
+    .panel-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6c7086;
+      margin-bottom: 6px;
+    }
+
+    .panel-statement {
+      font-style: italic;
+      color: #a6adc8;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 10px;
+      background: #1e1e2e;
+      border-radius: 6px;
+      border-left: 3px solid #89b4fa;
+    }
+
+    .panel-lean {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      color: #a6e3a1;
+      padding: 10px;
+      background: #1e1e2e;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+
+    .panel-annotation {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #bac2de;
+    }
+
+    .panel-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tag {
+      background: #313244;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: #a6adc8;
+    }
+
+    .dep-list {
+      list-style: none;
+    }
+
+    .dep-list li {
+      padding: 4px 0;
+      font-size: 13px;
+      cursor: pointer;
+      color: #89b4fa;
+    }
+
+    .dep-list li:hover {
+      text-decoration: underline;
+    }
+
+    /* ─── Category Colors ─────────────────────── */
+
+    .legend {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 10;
+      font-size: 11px;
+      background: rgba(30, 30, 46, 0.9);
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid #313244;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div id="graph-container">
+    <div id="cy"></div>
+
+    <div id="toolbar">
+      <input id="search-input" type="text" placeholder="Search theorems..." />
+      <button class="toolbar-btn" id="btn-fit">Fit</button>
+      <button class="toolbar-btn" id="btn-filter-week">Week: All</button>
+      <button class="toolbar-btn" id="btn-provable">What can I prove?</button>
+    </div>
+
+    <div id="stats-bar">
+      <span class="stat-item" id="stat-total"></span>
+      <span class="stat-item" id="stat-axioms"></span>
+      <span class="stat-item" id="stat-proven"></span>
+      <span class="stat-item" id="stat-edges"></span>
+    </div>
+
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <div id="side-panel">
+    <div id="panel-content">
+      <button class="panel-close" id="panel-close-btn">&times;</button>
+      <div class="panel-title" id="panel-title"></div>
+      <div class="panel-source" id="panel-source"></div>
+
+      <div class="panel-section">
+        <div class="panel-section-title">Statement</div>
+        <div class="panel-statement" id="panel-statement"></div>
+      </div>
+
+      <div class="panel-section" id="panel-lean-section">
+        <div class="panel-section-title">Lean</div>
+        <div class="panel-lean" id="panel-lean"></div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-section-title">Hint</div>
+        <div class="panel-annotation" id="panel-annotation"></div>
+      </div>
+
+      <div class="panel-section" id="panel-deps-section">
+        <div class="panel-section-title">Depends on</div>
+        <ul class="dep-list" id="panel-deps"></ul>
+      </div>
+
+      <div class="panel-section" id="panel-used-by-section">
+        <div class="panel-section-title">Used by</div>
+        <ul class="dep-list" id="panel-used-by"></ul>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-section-title">Tags</div>
+        <div class="panel-tags" id="panel-tags"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cytoscape.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+  <!-- Cola layout for force-directed -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape-cola/2.5.1/cytoscape-cola.min.js"></script>
+
+  <script>
+    // ─── Configuration ─────────────────────────────────────
+
+    const API_BASE = 'http://localhost:3001';
+
+    const CATEGORY_COLORS = {
+      field_axioms: '#f38ba8',    // Red
+      addition: '#f38ba8',
+      multiplication: '#f38ba8',
+      modulus: '#fab387',          // Peach
+      inequalities: '#f9e2af',    // Yellow
+      conjugate: '#a6e3a1',       // Green
+      topology: '#89b4fa',        // Blue
+      convergence: '#cba6f7',     // Mauve
+      sequences: '#cba6f7',
+      continuity: '#94e2d5',      // Teal
+      holomorphic: '#f5c2e7',     // Pink
+      integration: '#eba0ac',     // Maroon
+      default: '#6c7086',         // Overlay
+    };
+
+    const SOURCE_SHAPES = {
+      axiom: 'diamond',
+      instructor: 'round-rectangle',
+      homework: 'ellipse',
+      classwork: 'round-triangle',
+      mathlib_import: 'hexagon',
+    };
+
+    // ─── State ─────────────────────────────────────────────
+
+    let cy;
+    let graphData = { nodes: [], edges: [] };
+    let allTheoremData = {};   // id → full theorem data
+    let currentWeekFilter = null;
+
+    // ─── Initialize ────────────────────────────────────────
+
+    async function init() {
+      await loadData();
+      initCytoscape();
+      initToolbar();
+      updateStats();
+      buildLegend();
+    }
+
+    async function loadData() {
+      try {
+        const [graphRes, theoremsRes] = await Promise.all([
+          fetch(`${API_BASE}/api/graph`),
+          fetch(`${API_BASE}/api/theorems`),
+        ]);
+        graphData = await graphRes.json();
+        const theorems = await theoremsRes.json();
+        for (const t of theorems) {
+          allTheoremData[t.id] = t;
+        }
+      } catch (e) {
+        console.error('Failed to load data:', e);
+        // Use demo data if server is not running
+        useDemoData();
+      }
+    }
+
+    function useDemoData() {
+      // Fallback demo data so the graph works without the server
+      const demoNodes = [
+        { id: '1', label: 'Commutativity of Addition', category: ['field_axioms'], source: 'axiom', statement_nl: 'z + w = w + z', week: 1, difficulty: 1, dependent_count: 2 },
+        { id: '2', label: 'Triangle Inequality', category: ['modulus', 'inequalities'], source: 'axiom', statement_nl: '|z + w| ≤ |z| + |w|', week: 1, difficulty: 1, dependent_count: 5 },
+        { id: '3', label: 'Modulus is Non-negative', category: ['modulus'], source: 'axiom', statement_nl: '|z| ≥ 0', week: 1, difficulty: 1, dependent_count: 3 },
+        { id: '4', label: 'Modulus Zero iff Zero', category: ['modulus'], source: 'axiom', statement_nl: '|z| = 0 ⟺ z = 0', week: 1, difficulty: 1, dependent_count: 1 },
+        { id: '5', label: 'Modulus is Multiplicative', category: ['modulus'], source: 'axiom', statement_nl: '|zw| = |z||w|', week: 1, difficulty: 1, dependent_count: 2 },
+        { id: '6', label: 'Continuity (ε-δ)', category: ['continuity', 'topology'], source: 'axiom', statement_nl: 'f continuous at z₀ ⟺ ∀ε>0 ∃δ>0...', week: 1, difficulty: 2, dependent_count: 4 },
+        { id: '7', label: 'Conjugate of Sum', category: ['conjugate'], source: 'axiom', statement_nl: 'conj(z+w) = conj(z) + conj(w)', week: 1, difficulty: 1, dependent_count: 1 },
+        { id: '8', label: 'z·conj(z) = |z|²', category: ['conjugate', 'modulus'], source: 'axiom', statement_nl: 'z · conj(z) = |z|²', week: 1, difficulty: 2, dependent_count: 2 },
+        { id: '9', label: 'Open Balls are Open', category: ['topology'], source: 'axiom', statement_nl: 'B(z₀, r) is open', week: 1, difficulty: 2, dependent_count: 1 },
+        { id: '10', label: 'Modulus is Continuous', category: ['continuity', 'modulus'], source: 'homework', statement_nl: 'The function z ↦ |z| is continuous', week: 2, difficulty: 3, dependent_count: 0 },
+      ];
+
+      const demoEdges = [
+        { source: '3', target: '2' },
+        { source: '3', target: '4' },
+        { source: '3', target: '8' },
+        { source: '2', target: '10' },
+        { source: '6', target: '10' },
+        { source: '5', target: '10' },
+      ];
+
+      graphData = { nodes: demoNodes, edges: demoEdges };
+
+      for (const n of demoNodes) {
+        allTheoremData[n.id] = {
+          ...n,
+          name: `demo.${n.label.toLowerCase().replace(/\s+/g, '_')}`,
+          display_name: n.label,
+          statement_lean: '-- demo',
+          tags: n.category,
+          dependencies: demoEdges.filter(e => e.target === n.id).map(e => e.source),
+          added_by: 'instructor',
+          added_date: new Date().toISOString(),
+          proof_lean: n.source === 'homework' ? 'by sorry' : null,
+          annotation: 'Demo theorem.',
+        };
+      }
+    }
+
+    // ─── Cytoscape Setup ───────────────────────────────────
+
+    function initCytoscape() {
+      const elements = [];
+
+      for (const node of graphData.nodes) {
+        const primaryCategory = node.category[0] || 'default';
+        const color = CATEGORY_COLORS[primaryCategory] || CATEGORY_COLORS.default;
+        const shape = SOURCE_SHAPES[node.source] || 'ellipse';
+        const baseSize = 25 + (node.dependent_count * 8);
+        const size = Math.min(baseSize, 70);
+
+        elements.push({
+          group: 'nodes',
+          data: {
+            id: node.id,
+            label: node.label,
+            color,
+            shape,
+            size,
+            category: primaryCategory,
+            source: node.source,
+            week: node.week,
+          },
+          position: node.position ? { x: node.position.x, y: node.position.y } : undefined,
+        });
+      }
+
+      for (const edge of graphData.edges) {
+        elements.push({
+          group: 'edges',
+          data: {
+            id: `${edge.source}-${edge.target}`,
+            source: edge.source,
+            target: edge.target,
+          },
+        });
+      }
+
+      cy = cytoscape({
+        container: document.getElementById('cy'),
+        elements,
+        style: [
+          {
+            selector: 'node',
+            style: {
+              'background-color': 'data(color)',
+              'label': 'data(label)',
+              'shape': 'data(shape)',
+              'width': 'data(size)',
+              'height': 'data(size)',
+              'font-size': '11px',
+              'color': '#cdd6f4',
+              'text-valign': 'bottom',
+              'text-margin-y': '6px',
+              'text-outline-color': '#1e1e2e',
+              'text-outline-width': '2px',
+              'border-width': '2px',
+              'border-color': 'data(color)',
+              'border-opacity': 0.6,
+              'opacity': 1,
+              'transition-property': 'opacity, border-width',
+              'transition-duration': '0.2s',
+            },
+          },
+          {
+            selector: 'node:selected',
+            style: {
+              'border-width': '4px',
+              'border-color': '#f5e0dc',
+            },
+          },
+          {
+            selector: 'node.dimmed',
+            style: {
+              'opacity': 0.15,
+            },
+          },
+          {
+            selector: 'node.highlighted',
+            style: {
+              'border-width': '4px',
+              'border-color': '#f5e0dc',
+              'opacity': 1,
+            },
+          },
+          {
+            selector: 'node.provable',
+            style: {
+              'border-width': '4px',
+              'border-color': '#a6e3a1',
+              'border-style': 'dashed',
+            },
+          },
+          {
+            selector: 'edge',
+            style: {
+              'width': 1.5,
+              'line-color': '#45475a',
+              'target-arrow-color': '#45475a',
+              'target-arrow-shape': 'triangle',
+              'curve-style': 'bezier',
+              'arrow-scale': 0.8,
+              'opacity': 0.6,
+            },
+          },
+          {
+            selector: 'edge.highlighted',
+            style: {
+              'line-color': '#89b4fa',
+              'target-arrow-color': '#89b4fa',
+              'width': 2.5,
+              'opacity': 1,
+            },
+          },
+          {
+            selector: 'edge.dimmed',
+            style: {
+              'opacity': 0.08,
+            },
+          },
+        ],
+        layout: {
+          name: 'cose',
+          idealEdgeLength: 120,
+          nodeOverlap: 20,
+          nodeRepulsion: 8000,
+          edgeElasticity: 100,
+          gravity: 0.25,
+          numIter: 1000,
+          animate: true,
+          animationDuration: 800,
+        },
+        minZoom: 0.2,
+        maxZoom: 3,
+      });
+
+      // ─── Events ───────────────────────────────
+
+      cy.on('tap', 'node', function (evt) {
+        const nodeId = evt.target.id();
+        showNodePanel(nodeId);
+        highlightNeighborhood(nodeId);
+      });
+
+      cy.on('tap', function (evt) {
+        if (evt.target === cy) {
+          closePanel();
+          clearHighlights();
+        }
+      });
+
+      // Hover tooltip
+      cy.on('mouseover', 'node', function (evt) {
+        const node = evt.target;
+        const data = allTheoremData[node.id()];
+        if (data) {
+          node.tippy = node.popper; // placeholder for tooltip
+        }
+        document.body.style.cursor = 'pointer';
+      });
+
+      cy.on('mouseout', 'node', function () {
+        document.body.style.cursor = 'default';
+      });
+
+      // Save position on drag
+      cy.on('dragfree', 'node', function (evt) {
+        const node = evt.target;
+        const pos = node.position();
+        // Fire and forget — save to server
+        fetch(`${API_BASE}/api/graph/position/${node.id()}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ x: pos.x, y: pos.y }),
+        }).catch(() => {}); // Ignore errors for demo
+      });
+    }
+
+    // ─── Graph Interactions ────────────────────────────────
+
+    function highlightNeighborhood(nodeId) {
+      clearHighlights();
+
+      const node = cy.getElementById(nodeId);
+      const neighborhood = node.closedNeighborhood();
+
+      cy.elements().addClass('dimmed');
+      neighborhood.removeClass('dimmed').addClass('highlighted');
+    }
+
+    function clearHighlights() {
+      cy.elements().removeClass('dimmed highlighted provable');
+    }
+
+    function showProvable() {
+      clearHighlights();
+
+      // A theorem is "provable" if all its dependencies are in the library
+      // For this demo, we highlight nodes with 0 dependents that aren't yet proven
+      // In reality, we'd check against the student's personal library
+      const knownIds = new Set(graphData.nodes.map(n => n.id));
+
+      cy.nodes().forEach(node => {
+        const data = allTheoremData[node.id()];
+        if (!data) return;
+
+        const deps = data.dependencies || [];
+        const allDepsMet = deps.every(depId => knownIds.has(depId));
+
+        if (allDepsMet && data.source !== 'homework') {
+          // Already known — no action
+        } else if (allDepsMet) {
+          node.addClass('provable');
+        }
+      });
+    }
+
+    // ─── Side Panel ────────────────────────────────────────
+
+    function showNodePanel(nodeId) {
+      const data = allTheoremData[nodeId];
+      if (!data) return;
+
+      document.getElementById('panel-title').textContent = data.display_name || data.label;
+      document.getElementById('panel-source').textContent =
+        `${data.source} · Week ${data.week} · Difficulty ${data.difficulty}/5`;
+      document.getElementById('panel-statement').textContent = data.statement_nl;
+      document.getElementById('panel-lean').textContent = data.statement_lean || '';
+      document.getElementById('panel-annotation').textContent = data.annotation || 'No hint available.';
+
+      // Dependencies
+      const depsEl = document.getElementById('panel-deps');
+      depsEl.innerHTML = '';
+      const deps = (data.dependencies || []);
+      if (deps.length === 0) {
+        depsEl.innerHTML = '<li style="color: #6c7086; cursor: default;">None (foundational)</li>';
+      } else {
+        for (const depId of deps) {
+          const dep = allTheoremData[depId];
+          if (dep) {
+            const li = document.createElement('li');
+            li.textContent = dep.display_name || dep.label;
+            li.onclick = () => {
+              showNodePanel(depId);
+              highlightNeighborhood(depId);
+              cy.getElementById(depId).select();
+            };
+            depsEl.appendChild(li);
+          }
+        }
+      }
+
+      // Used by (reverse dependencies)
+      const usedByEl = document.getElementById('panel-used-by');
+      usedByEl.innerHTML = '';
+      const usedBy = graphData.edges
+        .filter(e => e.source === nodeId)
+        .map(e => allTheoremData[e.target])
+        .filter(Boolean);
+      if (usedBy.length === 0) {
+        usedByEl.innerHTML = '<li style="color: #6c7086; cursor: default;">Nothing yet</li>';
+      } else {
+        for (const t of usedBy) {
+          const li = document.createElement('li');
+          li.textContent = t.display_name || t.label;
+          li.onclick = () => {
+            showNodePanel(t.id);
+            highlightNeighborhood(t.id);
+            cy.getElementById(t.id).select();
+          };
+          usedByEl.appendChild(li);
+        }
+      }
+
+      // Tags
+      const tagsEl = document.getElementById('panel-tags');
+      tagsEl.innerHTML = '';
+      for (const tag of (data.tags || data.category || [])) {
+        const span = document.createElement('span');
+        span.className = 'tag';
+        span.textContent = tag;
+        tagsEl.appendChild(span);
+      }
+
+      document.getElementById('side-panel').classList.add('open');
+    }
+
+    function closePanel() {
+      document.getElementById('side-panel').classList.remove('open');
+    }
+
+    // ─── Toolbar ───────────────────────────────────────────
+
+    function initToolbar() {
+      document.getElementById('btn-fit').addEventListener('click', () => {
+        cy.fit(undefined, 40);
+      });
+
+      document.getElementById('panel-close-btn').addEventListener('click', () => {
+        closePanel();
+        clearHighlights();
+      });
+
+      // Search
+      const searchInput = document.getElementById('search-input');
+      searchInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        if (!query) {
+          clearHighlights();
+          return;
+        }
+
+        cy.elements().addClass('dimmed');
+        cy.nodes().forEach(node => {
+          const data = allTheoremData[node.id()];
+          if (!data) return;
+          const searchable = [
+            data.display_name || data.label,
+            data.statement_nl,
+            ...(data.tags || []),
+            ...(data.category || []),
+          ].join(' ').toLowerCase();
+
+          if (searchable.includes(query)) {
+            node.removeClass('dimmed').addClass('highlighted');
+            node.connectedEdges().removeClass('dimmed');
+          }
+        });
+      });
+
+      // Week filter
+      const weekBtn = document.getElementById('btn-filter-week');
+      let maxWeek = Math.max(...graphData.nodes.map(n => n.week), 1);
+      weekBtn.addEventListener('click', () => {
+        if (currentWeekFilter === null) {
+          currentWeekFilter = 1;
+        } else if (currentWeekFilter >= maxWeek) {
+          currentWeekFilter = null;
+        } else {
+          currentWeekFilter++;
+        }
+
+        weekBtn.textContent = currentWeekFilter !== null
+          ? `Week: ≤ ${currentWeekFilter}`
+          : 'Week: All';
+
+        if (currentWeekFilter !== null) {
+          cy.nodes().forEach(node => {
+            if (node.data('week') <= currentWeekFilter) {
+              node.style('display', 'element');
+            } else {
+              node.style('display', 'none');
+            }
+          });
+        } else {
+          cy.nodes().style('display', 'element');
+        }
+      });
+
+      // Provable
+      document.getElementById('btn-provable').addEventListener('click', function () {
+        this.classList.toggle('active');
+        if (this.classList.contains('active')) {
+          showProvable();
+        } else {
+          clearHighlights();
+        }
+      });
+    }
+
+    // ─── Stats ─────────────────────────────────────────────
+
+    function updateStats() {
+      const total = graphData.nodes.length;
+      const axioms = graphData.nodes.filter(n => n.source === 'axiom' || n.source === 'mathlib_import').length;
+      const proven = total - axioms;
+      const edges = graphData.edges.length;
+
+      document.getElementById('stat-total').textContent = `${total} theorems`;
+      document.getElementById('stat-axioms').innerHTML = `<span class="stat-dot" style="background: #f38ba8"></span> ${axioms} axioms`;
+      document.getElementById('stat-proven').innerHTML = `<span class="stat-dot" style="background: #a6e3a1"></span> ${proven} proven`;
+      document.getElementById('stat-edges').textContent = `${edges} connections`;
+    }
+
+    function buildLegend() {
+      const legend = document.getElementById('legend');
+      const shown = new Set();
+
+      for (const [cat, color] of Object.entries(CATEGORY_COLORS)) {
+        if (cat === 'default') continue;
+        // Only show categories that exist in the graph
+        const exists = graphData.nodes.some(n => n.category.includes(cat));
+        if (!exists || shown.has(color)) continue;
+        shown.add(color);
+
+        const item = document.createElement('div');
+        item.className = 'legend-item';
+        item.innerHTML = `<span class="stat-dot" style="background: ${color}"></span> ${cat.replace('_', ' ')}`;
+        legend.appendChild(item);
+      }
+    }
+
+    // ─── Launch ────────────────────────────────────────────
+
+    init();
+  </script>
+</body>
+</html>
